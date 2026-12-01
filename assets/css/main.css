@@ -206,7 +206,7 @@ body:not(.home) .bb-eyebrow--num { display: none; }
 .bb-hero--sub { padding-block: clamp(3rem, 6vw, 4.5rem); }
 .bb-hero--sub h1 { font-size: clamp(2rem, 4.2vw, 3rem); text-wrap: balance; }
 .bb-hero--sub > * { max-width: 860px !important; }
-.bb-section .bb-lead { max-width: none; }
+.bb-section--form > .bb-lead { max-width: 760px !important; }
 
 /* ---------- Sektionen ---------- */
 .bb-section { padding-block: clamp(3.5rem, 7vw, 6rem); }

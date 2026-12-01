@@ -123,7 +123,10 @@ add_shortcode(
 
 				<fieldset class="bb-step" data-step="4">
 					<legend><span class="bb-step__no">4/4</span> <?php bb_e( 'Wie erreichen wir Sie?' ); ?></legend>
-					<label class="bb-field"><span><?php bb_e( 'Name' ); ?> *</span><input type="text" name="name" required maxlength="120" autocomplete="name"></label>
+					<div class="bb-row">
+						<label class="bb-field"><span><?php bb_e( 'Name' ); ?> *</span><input type="text" name="name" required maxlength="120" autocomplete="name"></label>
+						<label class="bb-field"><span><?php bb_e( 'Firma / Hausverwaltung (optional)' ); ?></span><input type="text" name="firma" maxlength="120" autocomplete="organization"></label>
+					</div>
 					<div class="bb-row">
 						<label class="bb-field"><span><?php bb_e( 'Telefon' ); ?> *</span><input type="tel" name="telefon" required maxlength="40" autocomplete="tel"></label>
 						<label class="bb-field"><span><?php bb_e( 'E-Mail' ); ?> *</span><input type="email" name="email" required maxlength="120" autocomplete="email"></label>
@@ -437,7 +440,47 @@ function bb_anfrage_box_status( WP_Post $post ): void {
 		echo '<p><label><strong>' . esc_html( $label ) . '</strong><br><input type="' . esc_attr( $type ) . '" name="bb_' . esc_attr( $k ) . '" value="' . esc_attr( get_post_meta( $post->ID, '_bb_' . $k, true ) ) . '" style="width:100%"></label></p>';
 	}
 	echo '<p class="description">Partner + Übergabedatum dienen als Nachweis für die Provision.</p>';
+
+	// Bewertung anfragen (nur Kundenanfragen, nach Abschluss).
+	if ( 'kunde' === get_post_meta( $post->ID, '_bb_typ', true ) && in_array( $s, array( 'abgeschlossen', 'provision' ), true ) ) {
+		$sent = get_post_meta( $post->ID, '_bb_bewertung_gesendet', true );
+		echo '<hr><p><strong>Google-Bewertung</strong><br>';
+		if ( ! bb_opt( 'bewertung' ) ) {
+			echo 'Zuerst den Bewertungslink unter Einstellungen → B&amp;B Website eintragen.';
+		} elseif ( $sent ) {
+			echo 'Anfrage gesendet am ' . esc_html( $sent ) . '.';
+		} else {
+			$url = wp_nonce_url( admin_url( 'admin-post.php?action=bb_bewertung&post=' . $post->ID ), 'bb_bewertung_' . $post->ID );
+			echo '<a class="button" href="' . esc_url( $url ) . '">Bewertung per E-Mail anfragen</a>';
+		}
+		echo '</p>';
+	}
 }
+
+/**
+ * Bewertungsanfrage an den Kunden senden (manuell per Klick, einmalig).
+ */
+add_action(
+	'admin_post_bb_bewertung',
+	function () {
+		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+		check_admin_referer( 'bb_bewertung_' . $post_id );
+		if ( ! current_user_can( 'edit_post', $post_id ) || ! bb_opt( 'bewertung' ) || get_post_meta( $post_id, '_bb_bewertung_gesendet', true ) ) {
+			wp_die( 'Nicht möglich', 403 );
+		}
+		$email = get_post_meta( $post_id, '_bb_email', true );
+		$name  = get_post_meta( $post_id, '_bb_name', true );
+		if ( is_email( $email ) ) {
+			$msg  = 'Guten Tag ' . $name . ",\n\n";
+			$msg .= 'Ihr Projekt ist abgeschlossen – wir hoffen, Sie sind zufrieden. Würden Sie uns mit einer kurzen Google-Bewertung helfen? Das dauert eine Minute und hilft anderen bei der Suche nach einem zuverlässigen Handwerker:' . "\n\n";
+			$msg .= bb_opt( 'bewertung' ) . "\n\nVielen Dank!\n" . bb_opt( 'firma' ) . "\n";
+			wp_mail( $email, 'Wie zufrieden waren Sie? – ' . bb_opt( 'firma' ), $msg );
+			update_post_meta( $post_id, '_bb_bewertung_gesendet', wp_date( 'd.m.Y' ) );
+		}
+		wp_safe_redirect( admin_url( 'post.php?post=' . $post_id . '&action=edit' ) );
+		exit;
+	}
+);
 
 add_action(
 	'save_post_bb_anfrage',

@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BB_VERSION', '0.1.0' );
+define( 'BB_VERSION', '0.2.0' );
 define( 'BB_DIR', get_template_directory() );
 define( 'BB_URI', get_template_directory_uri() );
 

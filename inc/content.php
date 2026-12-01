@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const BB_CONTENT_VERSION = 1;
+const BB_CONTENT_VERSION = 2;
 
 add_action( 'after_switch_theme', 'bb_seed_content' );
 add_action(
@@ -282,6 +282,38 @@ function bb_page_definitions(): array {
 			. bb_b_group( $partner, 'bb-section', '760px' )
 			. bb_b_form( 'Jetzt Partner werden', '', 'partner' ),
 		'meta'     => 'Handwerksbetrieb in Niedersachsen? Werden Sie Partner der B&B Projektbauvermittlung und erhalten Sie passende Aufträge aus Ihrer Region.',
+	);
+
+	$hv  = bb_b_h( 'Wobei wir Sie unterstützen' );
+	$hv .= bb_b_list(
+		array(
+			'Renovierung bei Mieterwechsel: Maler, Boden, Bad – zum Übergabetermin',
+			'Badsanierung und Strangsanierung in Wohnanlagen',
+			'Elektrik- und Sanitärarbeiten nach Prüfberichten',
+			'Instandsetzung nach Wasserschäden (nach Trocknung)',
+			'Container und Entsorgung für Entrümpelungen',
+			'Bauendreinigung durch B&amp;B Glanzmomente',
+		)
+	);
+	$hv .= bb_b_h( 'So arbeiten wir mit Verwaltungen' );
+	$hv .= bb_b_list(
+		array(
+			'Ein fester Ansprechpartner für alle Objekte und Gewerke',
+			'Abstimmung von Terminen mit Mietern auf Wunsch',
+			'Verträge und Rechnungen direkt zwischen Ihnen und dem Fachbetrieb',
+			'Auf Wunsch Rahmenvereinbarung für wiederkehrende Aufträge',
+		)
+	);
+	$hv .= bb_b_p( 'Für Sie als Verwaltung bleibt die Vermittlung kostenlos.', 'bb-note' );
+
+	$pages['hausverwaltungen'] = array(
+		'title'    => 'Für Hausverwaltungen',
+		'template' => 'page-landing',
+		'content'  => bb_b_hero( 'Für Hausverwaltungen & Vermieter', 'Handwerker für Ihre Objekte – ein Ansprechpartner für alle Gewerke', 'Mieterwechsel, Badsanierung oder Instandsetzung: Wir vermitteln geprüfte Fachbetriebe in Niedersachsen und stimmen die Gewerke für Sie ab.' )
+			. bb_b_group( $hv, 'bb-section', '760px' )
+			. bb_b_pattern( 'ablauf' )
+			. bb_b_form( 'Projekt oder Rahmenvereinbarung anfragen' ),
+		'meta'     => 'Handwerkervermittlung für Hausverwaltungen und Vermieter in Niedersachsen: Renovierung bei Mieterwechsel, Badsanierung, Instandsetzung. Ein Ansprechpartner.',
 	);
 
 	foreach ( array( 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz', 'vermittlungsbedingungen' => 'Vermittlungsbedingungen' ) as $slug => $title ) {

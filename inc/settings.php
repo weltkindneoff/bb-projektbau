@@ -20,6 +20,7 @@ function bb_settings_fields(): array {
 		'whatsapp'   => array( 'WhatsApp-Nummer, international ohne + (z. B. 4917612345678)', '' ),
 		'email'      => array( 'E-Mail für Kontakt und Anfragen', '' ),
 		'antwort'    => array( 'Versprochene Antwortzeit (Text)', 'innerhalb von 24 Stunden (werktags)' ),
+		'bewertung'  => array( 'Google-Bewertungslink (aus dem Google Unternehmensprofil)', '' ),
 	);
 }
 
@@ -71,7 +72,7 @@ add_action(
 					$out = array();
 					foreach ( array_keys( bb_settings_fields() ) as $key ) {
 						$value       = isset( $input[ $key ] ) ? wp_unslash( $input[ $key ] ) : '';
-						$out[ $key ] = 'email' === $key ? sanitize_email( $value ) : sanitize_text_field( $value );
+						$out[ $key ] = 'email' === $key ? sanitize_email( $value ) : ( 'bewertung' === $key ? esc_url_raw( $value ) : sanitize_text_field( $value ) );
 					}
 					return $out;
 				},
